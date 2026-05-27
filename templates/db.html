@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  
+  <div class="col-lg-3">
+    <div class="glass-card p-3">
+      <h6 class="text-muted small fw-bold mb-3">Database Tables</h6>
+      {% if tables %}
+        <div class="d-flex flex-column gap-1">
+          {% for table in tables %}
+            <a class="sidebar-link {% if table == selected %}active text-white fw-bold{% endif %}" href="{{ url_for('db_view', table=table) }}" style="font-family: monospace;">
+              <i class="fa-solid fa-table me-1"></i> {{ table }}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small m-0 p-3 text-center">No structural tables compiled yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-9">
+    <div class="glass-card p-4">
+      <h6 class="text-white fw-bold mb-3"><i class="fa-solid fa-eye me-2"></i>Storage Engine Active Record Explorer</h6>
+      
+      {% if preview is not none %}
+        <div class="custom-table-container" style="max-height: 550px; overflow: auto;">
+          <table class="analytics-table">
+            <thead>
+              <tr> {% for col in preview.columns %} <th>{{ col }}</th> {% endfor %} </tr>
+            </thead>
+            <tbody>
+              {% for _, row in preview.iterrows() %}
+                <tr> {% for col in preview.columns %} <td>{{ row[col] }}</td> {% endfor %} </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted m-0 py-5 text-center">Select an operational table catalog from the left menu panel framework.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

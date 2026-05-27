@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid p-0 d-flex flex-column gap-4">
+
+  <div class="glass-card p-3">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <i class="fa-solid fa-heart-pulse text-purple" style="color: var(--accent-purple);"></i>
+      <h6 class="text-white small fw-bold text-uppercase m-0" style="letter-spacing: 0.05em;">Live Framework Integrity</h6>
+    </div>
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div class="p-2 rounded-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05);">
+          <div class="small text-white-50 fw-semibold mb-1" style="font-size: 0.8rem;">Rows</div>
+          <div class="metric-num text-white fw-bold fs-4">{{ summary.rows }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-2 rounded-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05);">
+          <div class="small text-white-50 fw-semibold mb-1" style="font-size: 0.8rem;">Columns</div>
+          <div class="metric-num text-white fw-bold fs-4">{{ summary.columns }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-2 rounded-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05);">
+          <div class="small text-white-50 fw-semibold mb-1" style="font-size: 0.8rem;">Null Data</div>
+          <div class="metric-num fw-bold fs-4" style="color: #a855f7 !important;">{{ summary.missing_total }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-2 rounded-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05);">
+          <div class="small text-white-50 fw-semibold mb-1" style="font-size: 0.8rem;">Duplicates</div>
+          <div class="metric-num fw-bold fs-4" style="color: #ef4444 !important;">{{ summary.duplicate_rows }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fa-solid fa-cubes text-info fs-5" style="color: var(--accent-blue);"></i>
+        <h5 class="m-0 text-white fw-bold">Refinement Console Nodes</h5>
+      </div>
+      <form action="{{ url_for('reset_dataset') }}" method="post" class="m-0">
+        <button class="btn btn-outline-danger-custom btn-sm px-3 py-1.5" type="submit">
+          <i class="fa-solid fa-rotate-left me-1"></i> Rollback Source
+        </button>
+      </form>
+    </div>
+
+    <div class="row g-3">
+      
+      <div class="col-md-6 col-xl-3">
+        <div class="p-3 rounded-3 d-flex flex-column justify-content-between h-100" 
+             style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); min-height: 185px;">
+          <div>
+            <label class="small fw-bold text-uppercase tracking-wider mb-1 d-block" style="font-size: 0.72rem; color: var(--accent-purple);">
+              <i class="fa-solid fa-clone me-1"></i> Redundancy
+            </label>
+            <p class="m-0 text-white-50 small mb-3" style="font-size: 0.8rem; opacity: 0.8;">Identify and discard matching replicate database records.</p>
+          </div>
+          <form action="{{ url_for('remove_duplicates') }}" method="post" class="w-100 m-0">
+            <button class="btn btn-primary-custom w-100 btn-sm py-2" type="submit">Purge Duplicate Datasets</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('handle_missing') }}" method="post" class="p-3 rounded-3 d-flex flex-column justify-content-between h-100" 
+             style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); min-height: 185px;">
+          <div id="filter-section" class="w-100">
+            <label class="small fw-bold text-uppercase tracking-wider mb-2 d-block" style="font-size: 0.72rem; color: #06b6d4;">
+              <i class="fa-solid fa-triangle-exclamation me-1"></i> Empty Arrays
+            </label>
+            <select class="form-select form-select-sm mb-3" name="missing_action" required>
+              <option value="drop_rows">Drop Null Rows</option>
+              <option value="drop_columns">Drop Null Columns</option>
+              <option value="impute_mean">Impute Mean (Numeric)</option>
+              <option value="impute_median">Impute Median (Numeric)</option>
+              <option value="impute_mode">Impute Mode</option>
+            </select>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2" type="submit" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">Execute Imputation</button>
+        </form>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('sort_dataset') }}" method="post" class="p-3 rounded-3 d-flex flex-column justify-content-between h-100" 
+             style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); min-height: 185px;">
+          <div id="sort-section" class="w-100">
+            <label class="small fw-bold text-uppercase tracking-wider mb-2 d-block" style="font-size: 0.72rem; color: var(--accent-green);">
+              <i class="fa-solid fa-arrow-down-a-z me-1"></i> Sort Structural Frame
+            </label>
+            <div class="row g-2 mb-3">
+              <div class="col-7">
+                <select class="form-select form-select-sm" name="sort_column" required>
+                  {% for col in preview_columns %} <option value="{{ col }}">{{ col }}</option> {% endfor %}
+                </select>
+              </div>
+              <div class="col-5">
+                <select class="form-select form-select-sm" name="sort_order">
+                  <option value="asc">ASC</option>
+                  <option value="desc">DESC</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2" type="submit" style="background: linear-gradient(135deg, var(--accent-green), #059669);">Reorder Records</button>
+        </form>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('group_by') }}" method="post" class="p-3 rounded-3 d-flex flex-column justify-content-between h-100" 
+             style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); min-height: 185px;">
+          <div id="group-section" class="w-100">
+            <label class="small fw-bold text-uppercase tracking-wider mb-1 d-block" style="font-size: 0.72rem; color: #f59e0b;">
+              <i class="fa-solid fa-chart-pie me-1"></i> Group & Aggregate
+            </label>
+            <div class="row g-1 mb-2">
+              <div class="col-6">
+                <select class="form-select form-select-sm" name="group_column" required>
+                  {% for col in preview_columns %} <option value="{{ col }}">{{ col }}</option> {% endfor %}
+                </select>
+              </div>
+              <div class="col-6">
+                <select class="form-select form-select-sm" name="agg_column" required>
+                  {% for col in preview_columns %} <option value="{{ col }}">{{ col }}</option> {% endfor %}
+                </select>
+              </div>
+            </div>
+            <select class="form-select form-select-sm mb-3" name="agg_func">
+              <option value="count">Count Records</option>
+              <option value="sum">Sum Fields</option>
+              <option value="mean">Average Metrics</option>
+            </select>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2" type="submit" style="background: linear-gradient(135deg, #f59e0b, #d97706);">Compute Analytics</button>
+        </form>
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <form action="{{ url_for('convert_types') }}" method="post" class="p-3 rounded-3 d-flex flex-column justify-content-between h-100" 
+             style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); min-height: 175px;">
+          <div id="type-section" class="w-100">
+            <label class="small fw-bold text-uppercase tracking-wider mb-2 d-block" style="font-size: 0.72rem; color: #3b82f6;">
+              <i class="fa-solid fa-table-cells me-1"></i> Type Cast Mapping
+            </label>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <select class="form-select form-select-sm" name="convert_column" required>
+                  {% for col in preview_columns %} <option value="{{ col }}">{{ col }}</option> {% endfor %}
+                </select>
+              </div>
+              <div class="col-6">
+                <select class="form-select form-select-sm" name="convert_type" required>
+                  <option value="int">Integer</option>
+                  <option value="float">Float</option>
+                  <option value="string">String</option>
+                  <option value="datetime">Datetime</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2" type="submit" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">Mutate Types</button>
+        </form>
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <form action="{{ url_for('format_text') }}" method="post" class="p-3 rounded-3 d-flex flex-column justify-content-between h-100" 
+             style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); min-height: 175px;">
+          <div id="text-section" class="w-100">
+            <label class="small fw-bold text-uppercase tracking-wider mb-2 d-block" style="font-size: 0.72rem; color: #ec4899;">
+              <i class="fa-solid fa-font me-1"></i> String Transformation Desk
+            </label>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <select class="form-select form-select-sm" name="text_column" required>
+                  {% for col in preview_columns %} <option value="{{ col }}">{{ col }}</option> {% endfor %}
+                </select>
+              </div>
+              <div class="col-6">
+                <select class="form-select form-select-sm" name="text_action" required>
+                  <option value="strip">Strip Spaces</option>
+                  <option value="upper">UPPERCASE</option>
+                  <option value="lower">lowercase</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2" type="submit" style="background: linear-gradient(135deg, #ec4899, #be185d);">Apply Formatting</button>
+        </form>
+      </div>
+
+      <div class="col-md-12 col-xl-4">
+        <form action="{{ url_for('load_to_db') }}" method="post" class="p-3 rounded-3 d-flex flex-column justify-content-between h-100" 
+             style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); min-height: 175px;">
+          <div id="load-section" class="w-100">
+            <label class="small fw-bold text-uppercase tracking-wider mb-2 d-block" style="font-size: 0.72rem; color: var(--accent-green);">
+              <i class="fa-solid fa-cloud-arrow-up me-1"></i> Save Database Target
+            </label>
+            <input class="form-control form-control-sm mb-3" name="table_name" placeholder="Target table name..." required>
+          </div>
+          <button class="btn w-100 btn-sm text-white py-2" type="submit" style="background: linear-gradient(135deg, var(--accent-green), #059669); border:none; font-weight:600;">
+            Commit Frame to Database
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="row g-4">
+    
+    <div class="col-xl-4">
+      <div class="glass-card p-4 h-100">
+        <h6 class="text-white fw-bold mb-3"><i class="fa-solid fa-microchip me-2 text-info"></i>Blueprint Matrix</h6>
+        <div class="custom-table-container">
+          <table class="analytics-table w-100">
+            <thead>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+                <th class="text-white pb-2">Field</th>
+                <th class="text-white pb-2">Type</th>
+                <th class="text-white pb-2">Missing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for col in columns %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                  <td class="text-white fw-bold py-2">{{ col.name }}</td>
+                  <td class="py-2"><span class="badge bg-dark text-info border border-info border-opacity-25 font-monospace px-2 py-1">{{ col.dtype }}</span></td>
+                  <td class="py-2 {% if col.missing > 0 %}text-warning fw-bold{% else %}text-white-50{% endif %}">{{ col.missing }} null</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="preview-section" class="col-xl-8">
+      <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="text-white fw-bold m-0"><i class="fa-solid fa-database me-2 text-purple" style="color: var(--accent-purple);"></i>Active Execution Workframe</h6>
+          <div class="form-check m-0">
+            <input class="form-check-input" type="checkbox" id="select-all-columns">
+            <label class="form-check-label text-white small fw-medium" for="select-all-columns">Track All Segments</label>
+          </div>
+        </div>
+
+        <form action="{{ url_for('delete_selection') }}" method="post">
+          <div class="custom-table-container mb-3" style="max-height: 400px; overflow: auto;">
+            <table class="analytics-table w-100">
+              <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.15); background-color: rgba(255,255,255,0.02);">
+                  <th class="text-center pb-2" style="width: 50px;"><input class="form-check-input" type="checkbox" id="select-all-rows"></th>
+                  {% for col in preview_columns %}
+                    <th class="pb-2">
+                      <div class="d-flex align-items-center gap-2">
+                        <input class="form-check-input col-check" type="checkbox" name="col_select" value="{{ col }}">
+                        <span class="text-white fw-bold">{{ col }}</span>
+                      </div>
+                    </th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for idx, row in preview_rows %}
+                  <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td class="text-center py-2"><input class="form-check-input row-check" type="checkbox" name="row_select" value="{{ idx }}"></td>
+                    {% for col in preview_columns %} 
+                      <td class="text-white fw-semibold py-2">{{ row[col] }}</td> 
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-danger-custom btn-sm px-3" type="submit" name="delete_action" value="rows">Drop Selected Rows</button>
+            <button class="btn btn-outline-danger-custom btn-sm px-3" type="submit" name="delete_action" value="columns">Drop Selected Columns</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

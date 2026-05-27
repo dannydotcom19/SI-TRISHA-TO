@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="col-lg-6 col-xl-5">
+    <div class="glass-card p-5 text-center">
+      
+      <div class="mb-4">
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; background: rgba(99, 102, 241, 0.12); border-radius: 12px; border: 1px solid rgba(99, 102, 241, 0.25);">
+          <i class="fa-solid fa-cloud-arrow-up fa-lg text-indigo-400" style="color: var(--royal-glow);"></i>
+        </div>
+        <h4 class="text-white fw-bold">Data Stream Extraction</h4>
+        <p class="text-muted small">Ingest unstructured custom records into active execution layers.</p>
+      </div>
+
+      <form action="{{ url_for('index') }}" method="post" enctype="multipart/form-data">
+        <div class="mb-4 p-4 text-center" style="border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px; background: rgba(0,0,0,0.2);">
+          <input type="file" name="file" class="form-control mb-2" accept=".csv,.xlsx,.xls,.json" required>
+          <span class="text-muted style-subtext" style="font-size: 0.75rem;">Supported arrays: CSV, Excel, JSON schemas</span>
+        </div>
+        <button type="submit" class="btn btn-primary-custom w-100 py-2">Initialize Data Pipeline</button>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

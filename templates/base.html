@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ETL Data Workshop</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0b0c10;
+      --sidebar-bg: rgba(22, 24, 36, 0.75);
+      --card-bg: rgba(20, 22, 37, 0.6);
+      --panel-border: rgba(255, 255, 255, 0.12);
+      --accent-purple: #a855f7;
+      --accent-purple-hover: #bc77ff;
+      --accent-blue: #06b6d4;
+      --accent-green: #10b981;
+      --accent-danger: #ef4444;
+    }
+
+    /* Moving Cosmic Flare Background Animation */
+    body {
+      background: linear-gradient(125deg, #090a0f, #121526, #071026, #180d29, #090a0f);
+      background-size: 400% 400%;
+      animation: fluidMesh 18s ease infinite;
+      color: #ffffff !important;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    @keyframes fluidMesh {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Ambient Blur Glow Layer Behind Content Panels */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 15%;
+      left: 25%;
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+    body::after {
+      content: "";
+      position: absolute;
+      bottom: 20%;
+      right: 10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Premium Creative Welcome Header Banner */
+    .welcome-hero {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+    }
+    
+    .welcome-title {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+      background: linear-gradient(45deg, #ffffff, #c084fc, #22d3ee, #ffffff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineText 6s linear infinite;
+    }
+
+    @keyframes shineText {
+      to { background-position: 200% center; }
+    }
+
+    /* Glassmorphic Panel Structure */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    /* Fixed Navigation Sidebar Overrides */
+    .sidebar-wrapper {
+      width: 260px;
+      background-color: var(--sidebar-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-right: 1px solid var(--panel-border);
+      min-height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      padding: 1.5rem 1rem;
+    }
+
+    .main-workspace {
+      margin-left: 260px;
+      padding: 2rem;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-segment-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ffffff !important;
+      opacity: 0.8; 
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    .nav-action-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #ffffff !important;
+      opacity: 0.85;
+      text-decoration: none !important;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .nav-action-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff !important;
+      opacity: 1;
+    }
+
+    .nav-action-link.active-node {
+      background: rgba(168, 85, 247, 0.2);
+      color: #ffffff !important;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      opacity: 1;
+    }
+
+    .text-muted, .text-white-50, .text-secondary {
+      color: #ffffff !important;
+      opacity: 0.9 !important;
+    }
+
+    label, .form-label {
+      color: #ffffff !important;
+      font-weight: 500;
+    }
+
+    /* High Contrast Form Elements */
+    .form-select, .form-control {
+      background-color: rgba(10, 11, 19, 0.85) !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      color: #ffffff !important;
+      border-radius: 6px;
+    }
+
+    .form-select option {
+      background-color: #12131a !important;
+      color: #ffffff !important;
+    }
+
+    .btn-primary-custom {
+      background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+      border: none;
+      color: #ffffff !important;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-custom:hover {
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-danger-custom {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      color: #ff8585 !important;
+      font-weight: 600;
+    }
+
+    /* Table System Overrides */
+    .custom-table-container {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+    }
+
+    .analytics-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .analytics-table th {
+      background-color: rgba(255, 255, 255, 0.06) !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
+    }
+
+    .analytics-table td {
+      padding: 0.75rem 1rem;
+      color: #ffffff !important;
+    }
+
+    .alert-custom-wrapper {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 1050;
+      min-width: 320px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="alert-custom-wrapper">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-dismissible fade show shadow-lg" role="alert" style="background-color: #161824; color: #ffffff; border-left: 4px solid {% if category == 'error' or category == 'warning' %}#ef4444{% else %}#10b981{% endif %};">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid {% if category == 'error' or category == 'warning' %}fa-circle-exclamation text-danger{% else %}fa-circle-check text-success{% endif %}"></i>
+              <span class="text-white fw-bold">{{ message }}</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <nav class="sidebar-wrapper d-flex flex-column justify-content-between">
+    <div>
+      <div class="d-flex align-items-center gap-2 px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
+        <i class="fa-solid fa-wand-magic-sparkles fs-4" style="color: var(--accent-blue);"></i>
+        <h5 class="m-0 text-white fw-bold tracking-tight" style="font-size: 1.15rem;">ETL Data Workshop</h5>
+      </div>
+
+      <div class="d-flex flex-column gap-1">
+        <a href="/" class="nav-action-link {% if request.path == '/' %}active-node{% endif %}">
+          <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+
+        <div class="nav-segment-title">ETL Pipeline</div>
+        <a href="/" class="nav-action-link {% if request.path == '/' %}active-node{% endif %}">
+          <i class="fa-solid fa-circle-1" style="color: var(--accent-blue);"></i> Upload / Extract
+        </a>
+        <a href="/dataset" class="nav-action-link {% if request.path == '/dataset' %}active-node{% endif %}">
+          <i class="fa-solid fa-circle-2" style="color: var(--accent-purple);"></i> Clean / Transform
+        </a>
+        <a href="#load-section" class="nav-action-link">
+          <i class="fa-solid fa-circle-3" style="color: var(--accent-green);"></i> Load / Save
+        </a>
+
+        <div class="nav-segment-title">Tools</div>
+        <a href="#filter-section" class="nav-action-link"><i class="fa-solid fa-filter"></i> Filter Rows</a>
+        <a href="#sort-section" class="nav-action-link"><i class="fa-solid fa-sort"></i> Sort</a>
+        <a href="#group-section" class="nav-action-link"><i class="fa-solid fa-users-rectangle"></i> Group By</a>
+        <a href="#type-section" class="nav-action-link"><i class="fa-solid fa-table-cells"></i> Select Columns</a>
+        <a href="#type-section" class="nav-action-link"><i class="fa-solid fa-arrow-right-arrows-left"></i> Change Data Type</a>
+        <a href="#text-section" class="nav-action-link"><i class="fa-solid fa-font"></i> Text Formatting</a>
+      </div>
+    </div>
+
+    <div class="pt-3 border-top border-secondary border-opacity-10">
+      <div class="text-white px-2 fw-bold" style="font-size: 0.72rem; letter-spacing: 0.02em;">
+        ANALYST TERMINAL<br>
+        <span style="color: var(--accent-blue);">Core Workspace v1.2</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-workspace">
+    
+    <div class="welcome-hero animate__animated animate__fadeInDown">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h1 class="welcome-title">Welcome back, Analyst!</h1>
+          <p class="m-0 text-white" style="opacity: 0.85; font-size: 0.95rem;">
+            Your pipeline execution workspace is armed and ready. Initialize or modify your data nodes seamlessly below.
+          </p>
+        </div>
+        <div class="col-md-4 text-md-end d-none d-md-block">
+          <span class="badge px-3 py-2 bg-dark border border-info border-opacity-25 rounded-pill font-monospace" style="color: var(--accent-blue);">
+            <i class="fa-solid fa-wave-square me-1 animate-pulse"></i> ENGINE LIVE
+          </span>
+        </div>
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
