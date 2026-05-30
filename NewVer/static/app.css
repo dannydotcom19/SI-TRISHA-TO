@@ -1,0 +1,13 @@
+.data-table td,
+.data-table th {
+  white-space: nowrap;
+}
+
+.sidebar-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.1em;
+  padding: 0.5rem 0.75rem 0.2rem;
+}
