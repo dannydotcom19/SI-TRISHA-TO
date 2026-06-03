@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid p-0 d-flex flex-column gap-4">
+
+  <!-- Stats -->
+  <div class="glass-card p-3">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <i class="fa-solid fa-heart-pulse" style="color: var(--accent-purple);"></i>
+      <h6 class="text-white small fw-bold text-uppercase m-0" style="letter-spacing: 0.05em;">Dataset Overview</h6>
+    </div>
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-label">Rows</div>
+          <div class="stat-val text-white">{{ summary.rows }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-label">Columns</div>
+          <div class="stat-val text-white">{{ summary.columns }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-label">Missing Values</div>
+          <div class="stat-val" style="color: #a855f7;">{{ summary.missing_total }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-box">
+          <div class="stat-label">Duplicate Rows</div>
+          <div class="stat-val" style="color: #ef4444;">{{ summary.duplicate_rows }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transform Controls -->
+  <div class="glass-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fa-solid fa-cubes fs-5" style="color: var(--accent-blue);"></i>
+        <h5 class="m-0 text-white fw-bold">Transform Operations</h5>
+      </div>
+      <div class="d-flex gap-2">
+        <form action="{{ url_for('undo_last') }}" method="post" class="m-0">
+          <button class="btn btn-sm px-3" type="submit"
+            {% if not can_undo %}disabled{% endif %}
+            style="background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35); color: {% if can_undo %}#fbbf24{% else %}rgba(255,255,255,0.25){% endif %}; font-weight: 600;"
+            title="{{ 'Undo: ' + undo_label if can_undo else 'Nothing to undo' }}">
+            <i class="fa-solid fa-arrow-rotate-left me-1"></i> Undo
+            {% if can_undo %}<span style="font-size:0.7rem; opacity:0.75; margin-left:4px;">{{ undo_label }}</span>{% endif %}
+          </button>
+        </form>
+        <form action="{{ url_for('reset_dataset') }}" method="post" class="m-0">
+          <button class="btn btn-outline-danger-custom btn-sm px-3" type="submit">
+            <i class="fa-solid fa-rotate-left me-1"></i> Reset to Original
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-3">
+
+      <!-- Remove Duplicates -->
+      <div class="col-md-6 col-xl-3">
+        <div class="tool-card">
+          <div>
+            <div class="tool-label" style="color: var(--accent-purple);">
+              <i class="fa-solid fa-clone me-1"></i> Remove Duplicates
+            </div>
+            <p class="text-white-50 small mb-3" style="font-size: 0.8rem;">Drop all identical duplicate rows from the dataset.</p>
+          </div>
+          <form action="{{ url_for('remove_duplicates') }}" method="post">
+            <button class="btn btn-primary-custom w-100 btn-sm py-2" type="submit">Remove Duplicates</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Handle Missing -->
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('handle_missing') }}" method="post" class="tool-card">
+          <div id="missing-section">
+            <div class="tool-label" style="color: #06b6d4;">
+              <i class="fa-solid fa-triangle-exclamation me-1"></i> Handle Missing Values
+            </div>
+            <select class="form-select form-select-sm mb-2" name="missing_action" required>
+              <option value="drop_rows">Drop rows with nulls</option>
+              <option value="drop_columns">Drop columns with nulls</option>
+              <option value="impute_mean">Impute mean (numeric)</option>
+              <option value="impute_median">Impute median (numeric)</option>
+              <option value="impute_mode">Impute mode</option>
+              <option value="impute_constant">Fill with constant</option>
+            </select>
+            <input class="form-control form-control-sm mb-2" name="missing_constant" placeholder="Constant value (if selected above)">
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2 mt-auto" type="submit" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">Apply</button>
+        </form>
+      </div>
+
+      <!-- Sort -->
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('sort_dataset') }}" method="post" class="tool-card">
+          <div id="sort-section">
+            <div class="tool-label" style="color: var(--accent-green);">
+              <i class="fa-solid fa-arrow-down-a-z me-1"></i> Sort
+            </div>
+            <select class="form-select form-select-sm mb-2" name="sort_column" required>
+              {% for col in preview_columns %}<option value="{{ col }}">{{ col }}</option>{% endfor %}
+            </select>
+            <select class="form-select form-select-sm mb-2" name="sort_order">
+              <option value="asc">Ascending (A → Z)</option>
+              <option value="desc">Descending (Z → A)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2 mt-auto" type="submit" style="background: linear-gradient(135deg, var(--accent-green), #059669);">Sort</button>
+        </form>
+      </div>
+
+      <!-- Filter -->
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('filter_dataset') }}" method="post" class="tool-card">
+          <div id="filter-section">
+            <div class="tool-label" style="color: #f59e0b;">
+              <i class="fa-solid fa-filter me-1"></i> Filter Rows
+            </div>
+            <select class="form-select form-select-sm mb-2" name="filter_column" required>
+              {% for col in preview_columns %}<option value="{{ col }}">{{ col }}</option>{% endfor %}
+            </select>
+            <select class="form-select form-select-sm mb-2" name="filter_operator" required>
+              <option value="eq">== equals</option>
+              <option value="neq">!= not equals</option>
+              <option value="gt">&gt; greater than</option>
+              <option value="gte">&gt;= greater or equal</option>
+              <option value="lt">&lt; less than</option>
+              <option value="lte">&lt;= less or equal</option>
+              <option value="contains">contains (text)</option>
+            </select>
+            <input class="form-control form-control-sm mb-2" name="filter_value" placeholder="Value to filter by" required>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2 mt-auto" type="submit" style="background: linear-gradient(135deg, #f59e0b, #d97706);">Filter</button>
+        </form>
+      </div>
+
+      <!-- Replace Values -->
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('replace_values') }}" method="post" class="tool-card">
+          <div id="replace-section">
+            <div class="tool-label" style="color: #ec4899;">
+              <i class="fa-solid fa-right-left me-1"></i> Replace Values
+            </div>
+            <select class="form-select form-select-sm mb-2" name="replace_column">
+              <option value="">— all columns —</option>
+              {% for col in preview_columns %}<option value="{{ col }}">{{ col }}</option>{% endfor %}
+            </select>
+            <input class="form-control form-control-sm mb-2" name="replace_old" placeholder="Old value" required>
+            <input class="form-control form-control-sm mb-2" name="replace_new" placeholder="New value" required>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2 mt-auto" type="submit" style="background: linear-gradient(135deg, #ec4899, #be185d);">Replace</button>
+        </form>
+      </div>
+
+      <!-- Group By -->
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('group_by') }}" method="post" class="tool-card">
+          <div id="group-section">
+            <div class="tool-label" style="color: #a78bfa;">
+              <i class="fa-solid fa-chart-pie me-1"></i> Group & Aggregate
+            </div>
+            <select class="form-select form-select-sm mb-2" name="group_column" required>
+              {% for col in preview_columns %}<option value="{{ col }}">{{ col }}</option>{% endfor %}
+            </select>
+            <select class="form-select form-select-sm mb-2" name="agg_column" required>
+              {% for col in preview_columns %}<option value="{{ col }}">{{ col }}</option>{% endfor %}
+            </select>
+            <select class="form-select form-select-sm mb-2" name="agg_func">
+              <option value="count">Count</option>
+              <option value="sum">Sum</option>
+              <option value="mean">Mean</option>
+            </select>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2 mt-auto" type="submit" style="background: linear-gradient(135deg, #7c3aed, #5b21b6);">Compute</button>
+        </form>
+      </div>
+
+      <!-- Convert Type -->
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('convert_types') }}" method="post" class="tool-card">
+          <div id="type-section">
+            <div class="tool-label" style="color: #3b82f6;">
+              <i class="fa-solid fa-table-cells me-1"></i> Convert Data Type
+            </div>
+            <select class="form-select form-select-sm mb-2" name="convert_column" required>
+              {% for col in preview_columns %}<option value="{{ col }}">{{ col }}</option>{% endfor %}
+            </select>
+            <select class="form-select form-select-sm mb-2" name="convert_type" required>
+              <option value="int">Integer</option>
+              <option value="float">Float</option>
+              <option value="string">String</option>
+              <option value="datetime">Datetime</option>
+            </select>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2 mt-auto" type="submit" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">Convert</button>
+        </form>
+      </div>
+
+      <!-- Text Format -->
+      <div class="col-md-6 col-xl-3">
+        <form action="{{ url_for('format_text') }}" method="post" class="tool-card">
+          <div id="text-section">
+            <div class="tool-label" style="color: #34d399;">
+              <i class="fa-solid fa-font me-1"></i> Text Formatting
+            </div>
+            <select class="form-select form-select-sm mb-2" name="text_column" required>
+              {% for col in preview_columns %}<option value="{{ col }}">{{ col }}</option>{% endfor %}
+            </select>
+            <select class="form-select form-select-sm mb-2" name="text_action" required>
+              <option value="strip">Strip whitespace</option>
+              <option value="upper">UPPERCASE</option>
+              <option value="lower">lowercase</option>
+            </select>
+          </div>
+          <button class="btn btn-primary-custom w-100 btn-sm py-2 mt-auto" type="submit" style="background: linear-gradient(135deg, #10b981, #059669);">Format</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Load to DB -->
+  <div class="glass-card p-4" id="load-section">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <i class="fa-solid fa-cloud-arrow-up fs-5" style="color: var(--accent-green);"></i>
+      <h5 class="m-0 text-white fw-bold">Load to Database</h5>
+    </div>
+    <form action="{{ url_for('load_to_db') }}" method="post" class="row g-2 align-items-end">
+      <div class="col-md-6 col-lg-4">
+        <label class="form-label small fw-bold text-white">Target Table Name</label>
+        <input class="form-control" name="table_name" placeholder="e.g. cleaned_sales" required>
+      </div>
+      <div class="col-auto">
+        <button class="btn py-2 px-4 text-white fw-bold" type="submit" style="background: linear-gradient(135deg, var(--accent-green), #059669); border: none;">
+          <i class="fa-solid fa-database me-2"></i> Save to Database
+        </button>
+      </div>
+    </form>
+  </div>
+
+
+
+
+    <!-- Export Dataset -->
+  <div class="glass-card p-4 mt-4">
+    <h5 class="text-white mb-3">
+        <i class="fa-solid fa-download me-2"></i>Export Dataset
+    </h5>
+
+    <form action="{{ url_for('export_dataset') }}" method="post">
+        <div class="row g-2">
+            <div class="col-md-5">
+                <input
+                    type="text"
+                    name="filename"
+                    class="form-control"
+                    placeholder="Enter file name"
+                    required>
+            </div>
+
+            <div class="col-md-3">
+                <select name="filetype" class="form-select" required>
+                    <option value="csv">CSV</option>
+                    <option value="json">JSON</option>
+                    <option value="xlsx">Excel (.xlsx)</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-success w-100" type="submit">
+                    Export
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+  <!-- Schema + Data Preview -->
+  <div class="row g-4">
+
+    <div class="col-xl-4">
+      <div class="glass-card p-4 h-100">
+        <h6 class="text-white fw-bold mb-3">
+          <i class="fa-solid fa-microchip me-2" style="color: var(--accent-blue);"></i>Column Schema
+        </h6>
+        <div class="custom-table-container">
+          <table class="analytics-table w-100">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Nulls</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for col in columns %}
+              <tr>
+                <td class="text-white fw-bold">{{ col.name }}</td>
+                <td><span class="badge bg-dark text-info border border-info border-opacity-25 font-monospace">{{ col.dtype }}</span></td>
+                <td class="{% if col.missing > 0 %}text-warning fw-bold{% else %}text-white-50{% endif %}">
+                  {{ col.missing }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-8">
+      <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="text-white fw-bold m-0">
+            <i class="fa-solid fa-table me-2" style="color: var(--accent-purple);"></i>Data Preview
+            {% if truncated %}<span class="badge bg-warning text-dark ms-2" style="font-size: 0.7rem;">First 200 rows</span>{% endif %}
+          </h6>
+          <label class="d-flex align-items-center gap-2 text-white small" style="cursor:pointer;">
+            <input class="form-check-input m-0" type="checkbox" id="select-all-columns">
+            Select All Columns
+          </label>
+        </div>
+
+        <form action="{{ url_for('delete_selection') }}" method="post">
+          <div class="custom-table-container mb-3" style="max-height: 420px; overflow: auto;">
+            <table class="analytics-table w-100">
+              <thead>
+                <tr>
+                  <th style="width:40px;">
+                    <input class="form-check-input" type="checkbox" id="select-all-rows">
+                  </th>
+                  {% for col in preview_columns %}
+                  <th>
+                    <div class="d-flex align-items-center gap-2">
+                      <input class="form-check-input col-check" type="checkbox" name="col_select" value="{{ col }}">
+                      {{ col }}
+                    </div>
+                  </th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for idx, row in preview_rows %}
+                <tr>
+                  <td class="text-center">
+                    <input class="form-check-input row-check" type="checkbox" name="row_select" value="{{ idx }}">
+                  </td>
+                  {% for col in preview_columns %}
+                  <td class="text-white">{{ row[col] }}</td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-danger-custom btn-sm px-3" type="submit" name="delete_action" value="rows">
+              <i class="fa-solid fa-trash-can me-1"></i> Drop Selected Rows
+            </button>
+            <button class="btn btn-outline-danger-custom btn-sm px-3" type="submit" name="delete_action" value="columns">
+              <i class="fa-solid fa-table-columns me-1"></i> Drop Selected Columns
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

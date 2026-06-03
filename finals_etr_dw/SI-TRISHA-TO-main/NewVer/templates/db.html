@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+
+  <!-- Table list sidebar -->
+  <div class="col-lg-3">
+    <div class="glass-card p-3">
+      <h6 class="text-white fw-bold mb-3">
+        <i class="fa-solid fa-database me-2" style="color: var(--accent-blue);"></i>Saved Tables
+      </h6>
+      {% if tables %}
+        <div class="d-flex flex-column gap-1">
+          {% for table in tables %}
+            <a class="sidebar-link {% if table == selected %}active{% endif %}"
+               href="{{ url_for('db_view', table=table) }}">
+              <i class="fa-solid fa-table"></i> {{ table }}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-center py-4" style="color: rgba(255,255,255,0.4); font-size: 0.85rem;">
+          No tables yet.<br>
+          <span style="font-size: 0.78rem;">Load a dataset first.</span>
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Table data -->
+  <div class="col-lg-9">
+    <div class="glass-card p-4">
+      {% if selected %}
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h6 class="text-white fw-bold m-0">
+            <i class="fa-solid fa-table me-2" style="color: var(--accent-purple);"></i>
+            {{ selected }}
+          </h6>
+          {% if truncated %}
+            <span class="badge" style="background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.25); font-size: 0.72rem;">
+              Showing first 200 rows
+            </span>
+          {% endif %}
+        </div>
+        {% if preview is not none %}
+          <div class="custom-table-container" style="max-height: 550px; overflow: auto;">
+            <table class="analytics-table">
+              <thead>
+                <tr>
+                  {% for col in preview.columns %}
+                    <th>{{ col }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for _, row in preview.iterrows() %}
+                  <tr>
+                    {% for col in preview.columns %}
+                      <td>{{ row[col] }}</td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="text-center py-5">
+          <i class="fa-solid fa-table-list fa-2x mb-3" style="color: rgba(255,255,255,0.2);"></i>
+          <p style="color: rgba(255,255,255,0.45); font-size: 0.9rem;">Select a table from the left to view its data.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
